@@ -1,0 +1,274 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row">
+    <div class="col-12 mb-4">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h2><i class="fas fa-tachometer-alt text-success me-2"></i>Farmer Dashboard</h2>
+                <p class="lead text-muted">Welcome back, {{ request.user.username }}!</p>
+            </div>
+            <div class="text-end">
+                <div class="d-flex gap-2">
+                    <a href="{% url 'farmer_orders' %}" class="btn btn-info">
+                        <i class="fas fa-list me-1"></i>View Orders
+                    </a>
+                    <a href="{% url 'add_produce' %}" class="btn btn-success">
+                        <i class="fas fa-plus me-1"></i>Add Produce
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-6 col-md-3 mb-3">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <i class="fas fa-boxes fa-2x text-primary mb-2"></i>
+                <h4 class="card-title">{{ produces|length }}</h4>
+                <p class="card-text text-muted">Total Products</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3 mb-3">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <i class="fas fa-check-circle fa-2x text-success mb-2"></i>
+                <h4 class="card-title">{{ approved_products }}</h4>
+                <p class="card-text text-muted">Approved Products</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3 mb-3">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <i class="fas fa-shopping-cart fa-2x text-info mb-2"></i>
+                <h4 class="card-title">{{ orders_received }}</h4>
+                <p class="card-text text-muted">Orders Received</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3 mb-3">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <i class="fas fa-rupee-sign fa-2x text-warning mb-2"></i>
+                <h4 class="card-title">₹{{ total_earnings|floatformat:2 }}</h4>
+                <p class="card-text text-muted">Total Earnings</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12 col-md-8 mb-4 mb-md-0">
+        <!-- Add Produce Form -->
+        <div class="card mb-4">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="fas fa-plus me-2"></i>Add New Produce</h5>
+            </div>
+            <div class="card-body">
+                <form method="post" action="{% url 'add_produce' %}" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div class="row">
+                        <div class="col-12 col-md-6 mb-3">
+                            <label for="name" class="form-label fw-bold">
+                                <i class="fas fa-tag me-1"></i>Produce Name:
+                            </label>
+                            <input type="text" name="name" id="name" class="form-control" required
+                                   placeholder="e.g., Tomatoes, Wheat, Rice">
+                        </div>
+                        <div class="col-12 col-md-6 mb-3">
+                            <label for="quantity_kg" class="form-label fw-bold">
+                                <i class="fas fa-weight me-1"></i>Quantity (kg):
+                            </label>
+                            <input type="number" step="0.01" name="quantity_kg" id="quantity_kg" 
+                                   class="form-control" required min="0.01" placeholder="0.00">
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-12 col-md-6 mb-3">
+                            <label for="price_per_kg" class="form-label fw-bold">
+                                <i class="fas fa-rupee-sign me-1"></i>Price per kg (₹):
+                            </label>
+                            <input type="number" step="0.01" name="price_per_kg" id="price_per_kg" 
+                                   class="form-control" required min="0.01" placeholder="0.00">
+                        </div>
+                        <div class="col-12 col-md-6 mb-3">
+                            <label for="image" class="form-label fw-bold">
+                                <i class="fas fa-image me-1"></i>Product Image:
+                            </label>
+                            <input type="file" name="image" id="image" class="form-control" 
+                                   accept="image/*">
+                            <small class="form-text text-muted">Optional: Upload a clear image of your produce</small>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="description" class="form-label fw-bold">
+                            <i class="fas fa-align-left me-1"></i>Description:
+                        </label>
+                        <textarea name="description" id="description" class="form-control" 
+                                  rows="3" placeholder="Describe your produce quality, freshness, etc."></textarea>
+                    </div>
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" name="is_active" id="is_active" class="form-check-input" checked>
+                        <label class="form-check-label fw-bold" for="is_active">
+                            <i class="fas fa-eye me-1"></i>Make this product visible to buyers
+                        </label>
+                        <small class="form-text text-muted">Uncheck if you want to save as draft</small>
+                    </div>
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-success btn-lg">
+                            <i class="fas fa-save me-2"></i>Add Produce
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-md-4">
+        <div class="card mb-4">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="fas fa-chart-line me-2"></i>Market Prices</h5>
+            </div>
+            <div class="card-body">
+                {% if market_prices %}
+                <div style="max-height: 300px; overflow-y: auto;">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Crop</th>
+                                <th>Price</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for mp in market_prices %}
+                            <tr>
+                                <td><strong>{{ mp.crop }}</strong></td>
+                                <td class="text-success fw-bold">₹{{ mp.price_per_kg }}/kg</td>
+                                <td>{{ mp.date|date:"M d" }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <a href="{% url 'market_prices' %}" class="btn btn-sm btn-outline-primary mt-2 w-100">
+                    <i class="fas fa-external-link-alt me-1"></i>View All Prices
+                </a>
+                {% else %}
+                <div class="text-center text-muted">
+                    <i class="fas fa-chart-line fa-2x mb-2"></i>
+                    <p>No market prices available</p>
+                    <a href="{% url 'market_prices' %}" class="btn btn-sm btn-primary">
+                        Fetch Latest Prices
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Quick Tips Card -->
+        <div class="card">
+            <div class="card-header bg-warning text-dark">
+                <h5 class="mb-0"><i class="fas fa-lightbulb me-2"></i>Quick Tips</h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled mb-0">
+                    <li class="mb-2">
+                        <i class="fas fa-check text-success me-2"></i>
+                        <small>Use clear, high-quality images</small>
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-check text-success me-2"></i>
+                        <small>Set competitive prices based on market rates</small>
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-check text-success me-2"></i>
+                        <small>Provide detailed descriptions</small>
+                    </li>
+                    <li class="mb-0">
+                        <i class="fas fa-check text-success me-2"></i>
+                        <small>Keep quantities updated regularly</small>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<h3 class="mb-3"><i class="fas fa-boxes me-2"></i>Your Produces</h3>
+{% if produces %}
+<div class="card">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th><i class="fas fa-image me-1"></i>Image</th>
+                        <th><i class="fas fa-tag me-1"></i>Name</th>
+                        <th><i class="fas fa-weight me-1"></i>Quantity</th>
+                        <th><i class="fas fa-rupee-sign me-1"></i>Price/kg</th>
+                        <th><i class="fas fa-info-circle me-1"></i>Status</th>
+                        <th><i class="fas fa-calendar me-1"></i>Created</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for produce in produces %}
+                    <tr>
+                        <td>
+                            {% if produce.image %}
+                            <img src="{{ produce.image.url }}" alt="{{ produce.name }}" 
+                                 style="width: 50px; height: 50px; object-fit: cover; border-radius: 5px;">
+                            {% else %}
+                            <div class="bg-light d-flex align-items-center justify-content-center" 
+                                 style="width: 50px; height: 50px; border-radius: 5px;">
+                                <i class="fas fa-image text-muted"></i>
+                            </div>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <strong>{{ produce.name }}</strong>
+                            {% if produce.description %}
+                            <br><small class="text-muted">{{ produce.description|truncatewords:5 }}</small>
+                            {% endif %}
+                        </td>
+                        <td>{{ produce.quantity_kg }} kg</td>
+                        <td class="fw-bold text-success">₹{{ produce.price_per_kg }}</td>
+                        <td>
+                            {% if produce.is_approved %}
+                                {% if produce.is_active %}
+                                    <span class="badge bg-success">
+                                        <i class="fas fa-check me-1"></i>Active
+                                    </span>
+                                {% else %}
+                                    <span class="badge bg-secondary">
+                                        <i class="fas fa-pause me-1"></i>Inactive
+                                    </span>
+                                {% endif %}
+                            {% else %}
+                                <span class="badge bg-warning">
+                                    <i class="fas fa-clock me-1"></i>Pending Approval
+                                </span>
+                            {% endif %}
+                        </td>
+                        <td>{{ produce.created_at|date:"M d, Y" }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="card border-info">
+    <div class="card-body text-center py-5">
+        <i class="fas fa-box-open fa-4x text-info mb-3"></i>
+        <h4 class="card-title">No produce listed yet</h4>
+        <p class="card-text">Start by adding your first product using the form above.</p>
+        <p class="text-muted">Your products will be visible to buyers once approved by our team.</p>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

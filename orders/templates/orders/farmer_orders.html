@@ -1,0 +1,200 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row">
+    <div class="col-12 mb-4">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h2><i class="fas fa-list text-success me-2"></i>Order Management</h2>
+                <p class="lead text-muted">Manage orders for your produce</p>
+            </div>
+            <div class="text-end">
+                <a href="{% url 'farmer_dashboard' %}" class="btn btn-primary">
+                    <i class="fas fa-tachometer-alt me-1"></i>Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if orders %}
+<div class="card">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th><i class="fas fa-hashtag me-1"></i>Order ID</th>
+                        <th><i class="fas fa-box me-1"></i>Product</th>
+                        <th><i class="fas fa-user me-1"></i>Buyer</th>
+                        <th><i class="fas fa-weight me-1"></i>Quantity</th>
+                        <th><i class="fas fa-rupee-sign me-1"></i>Total Price</th>
+                        <th><i class="fas fa-info-circle me-1"></i>Status</th>
+                        <th><i class="fas fa-calendar me-1"></i>Order Date</th>
+                        <th><i class="fas fa-cogs me-1"></i>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in orders %}
+                    <tr>
+                        <td>
+                            <strong>#{{ order.id }}</strong>
+                        </td>
+                        <td>
+                            <strong>{{ order.produce.name }}</strong>
+                            <br><small class="text-muted">{{ order.produce.description|truncatewords:10 }}</small>
+                        </td>
+                        <td>
+                            {{ order.buyer.username }}
+                            {% if order.buyer.buyer_profile and order.buyer.buyer_profile.business_name %}
+                            <br><small class="text-muted">{{ order.buyer.buyer_profile.business_name }}</small>
+                            {% endif %}
+                        </td>
+                        <td>{{ order.quantity_kg }} kg</td>
+                        <td class="fw-bold text-success">₹{{ order.total_price }}</td>
+                        <td>
+                            {% if order.status == 'PENDING' %}
+                                <span class="badge bg-warning">
+                                    <i class="fas fa-clock me-1"></i>{{ order.status }}
+                                </span>
+                            {% elif order.status == 'ACCEPTED' %}
+                                <span class="badge bg-info">
+                                    <i class="fas fa-check me-1"></i>{{ order.status }}
+                                </span>
+                            {% elif order.status == 'REJECTED' %}
+                                <span class="badge bg-danger">
+                                    <i class="fas fa-times me-1"></i>{{ order.status }}
+                                </span>
+                            {% elif order.status == 'COMPLETED' %}
+                                <span class="badge bg-success">
+                                    <i class="fas fa-check-circle me-1"></i>{{ order.status }}
+                                </span>
+                            {% endif %}
+                        </td>
+                        <td>{{ order.created_at|date:"M d, Y H:i" }}</td>
+                        <td>
+                            {% if order.status == 'PENDING' %}
+                            <div class="btn-group-vertical btn-group-sm d-md-inline-flex" role="group">
+                                <form method="post" action="{% url 'update_order_status' order.id %}" class="d-inline">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="status" value="ACCEPTED">
+                                    <button type="submit" class="btn btn-success btn-sm me-md-1 mb-1 mb-md-0" 
+                                            onclick="return confirm('Accept this order?')">
+                                        <i class="fas fa-check me-1"></i>Accept
+                                    </button>
+                                </form>
+                                <form method="post" action="{% url 'update_order_status' order.id %}" class="d-inline">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="status" value="REJECTED">
+                                    <button type="submit" class="btn btn-danger btn-sm" 
+                                            onclick="return confirm('Reject this order?')">
+                                        <i class="fas fa-times me-1"></i>Reject
+                                    </button>
+                                </form>
+                            </div>
+                            {% elif order.status == 'ACCEPTED' %}
+                            <form method="post" action="{% url 'update_order_status' order.id %}" class="d-inline">
+                                {% csrf_token %}
+                                <input type="hidden" name="status" value="COMPLETED">
+                                <button type="submit" class="btn btn-primary btn-sm" 
+                                        onclick="return confirm('Mark this order as completed? This will reduce your stock.')">
+                                    <i class="fas fa-check-circle me-1"></i>Complete
+                                </button>
+                            </form>
+                            {% elif order.status == 'COMPLETED' %}
+                            <span class="badge bg-success">
+                                <i class="fas fa-check-circle me-1"></i>Completed
+                            </span>
+                            {% elif order.status == 'REJECTED' %}
+                            <span class="badge bg-danger">
+                                <i class="fas fa-times me-1"></i>Rejected
+                            </span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-6 col-md-3 mb-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="fas fa-clock fa-2x text-warning mb-2"></i>
+                <h4 class="card-title">{{ pending_count }}</h4>
+                <p class="card-text text-muted">Pending Orders</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3 mb-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="fas fa-check-circle fa-2x text-info mb-2"></i>
+                <h4 class="card-title">{{ accepted_count }}</h4>
+                <p class="card-text text-muted">Accepted Orders</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3 mb-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="fas fa-truck fa-2x text-success mb-2"></i>
+                <h4 class="card-title">{{ completed_count }}</h4>
+                <p class="card-text text-muted">Completed Orders</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3 mb-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="fas fa-rupee-sign fa-2x text-primary mb-2"></i>
+                <h4 class="card-title">₹{{ total_earnings|floatformat:2 }}</h4>
+                <p class="card-text text-muted">Total Earnings</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="card border-info">
+    <div class="card-body text-center py-5">
+        <i class="fas fa-list fa-4x text-info mb-3"></i>
+        <h4 class="card-title">No orders yet</h4>
+        <p class="card-text">You haven't received any orders for your produce yet.</p>
+        <p class="text-muted">Orders will appear here once buyers place orders for your products.</p>
+        <div class="mt-4">
+            <a href="{% url 'farmer_dashboard' %}" class="btn btn-success btn-lg">
+                <i class="fas fa-plus me-2"></i>Add More Produce
+            </a>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<div class="card mt-4">
+    <div class="card-header bg-warning text-dark">
+        <h5 class="mb-0"><i class="fas fa-info-circle me-2"></i>Order Management Tips</h5>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-6">
+                <h6><i class="fas fa-clock text-warning me-2"></i>Pending Orders</h6>
+                <ul class="small mb-3">
+                    <li>Review order details carefully</li>
+                    <li>Check available stock before accepting</li>
+                    <li>Respond within 24 hours</li>
+                </ul>
+            </div>
+            <div class="col-md-6">
+                <h6><i class="fas fa-truck text-success me-2"></i>Completing Orders</h6>
+                <ul class="small mb-3">
+                    <li>Ensure product quality before delivery</li>
+                    <li>Mark as completed only after successful delivery</li>
+                    <li>Stock will be automatically reduced</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

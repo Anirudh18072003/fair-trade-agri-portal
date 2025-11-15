@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FairTrade Agri Portal</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <style>
+    html {
+      height: 100%;
+    }
+    body {
+      background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .main-content {
+      flex: 1;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .main-content .container {
+      flex: 1;
+    }
+    .navbar-brand {
+      font-weight: bold;
+      color: #2c3e50 !important;
+    }
+    /* Responsive fixes */
+    @media (max-width: 768px) {
+      .container {
+        padding-left: 15px;
+        padding-right: 15px;
+      }
+      .card {
+        margin-bottom: 1rem;
+      }
+      .table-responsive {
+        font-size: 0.875rem;
+      }
+      .btn-group {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+      }
+      .btn-group .btn {
+        width: 100%;
+        margin: 0 !important;
+      }
+      .d-flex.justify-content-between {
+        flex-direction: column;
+        gap: 0.5rem;
+      }
+      .sticky-top {
+        position: relative !important;
+        top: 0 !important;
+      }
+      h1, h2, h3, h4, h5 {
+        word-wrap: break-word;
+        overflow-wrap: break-word;
+      }
+      .text-truncate {
+        max-width: 100%;
+      }
+    }
+    @media (max-width: 576px) {
+      .col-md-3, .col-md-4, .col-md-6, .col-md-9 {
+        margin-bottom: 1rem;
+      }
+      .table th, .table td {
+        padding: 0.5rem;
+        font-size: 0.8rem;
+      }
+      .badge {
+        font-size: 0.7rem;
+        padding: 0.25em 0.5em;
+      }
+      .card-body {
+        padding: 1rem;
+      }
+      .btn-sm {
+        padding: 0.25rem 0.5rem;
+        font-size: 0.75rem;
+      }
+    }
+    /* Prevent text overflow */
+    .table td {
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+      max-width: 200px;
+    }
+    .card-title, .card-text {
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+    }
+    /* Ensure buttons don't overflow */
+    .btn {
+      white-space: nowrap;
+    }
+    @media (max-width: 576px) {
+      .btn {
+        white-space: normal;
+        word-wrap: break-word;
+      }
+    }
+    .card {
+      border: none;
+      border-radius: 15px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+    }
+    .btn-primary {
+      background: linear-gradient(45deg, #3498db, #2980b9);
+      border: none;
+      border-radius: 25px;
+      padding: 10px 25px;
+      transition: all 0.3s ease;
+    }
+    .btn-primary:hover {
+      background: linear-gradient(45deg, #2980b9, #21618c);
+      transform: scale(1.05);
+    }
+    .btn-success {
+      background: linear-gradient(45deg, #27ae60, #229954);
+      border: none;
+      border-radius: 25px;
+    }
+    .btn-info {
+      background: linear-gradient(45deg, #17a2b8, #138496);
+      border: none;
+      border-radius: 25px;
+    }
+    .jumbotron {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border-radius: 15px;
+      padding: 3rem;
+      margin-bottom: 2rem;
+    }
+    .alert {
+      border-radius: 10px;
+      border: none;
+    }
+    .table {
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .badge {
+      border-radius: 20px;
+    }
+    .form-control {
+      border-radius: 10px;
+      border: 2px solid #e9ecef;
+      transition: border-color 0.3s ease;
+    }
+    .form-control:focus {
+      border-color: #3498db;
+      box-shadow: 0 0 0 0.2rem rgba(52, 152, 219, 0.25);
+    }
+    .card-img-top {
+      border-radius: 15px 15px 0 0;
+      height: 200px;
+      object-fit: cover;
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.5s ease-in;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .loading-spinner {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 3px solid #f3f3f3;
+      border-top: 3px solid #3498db;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm mb-4">
+  <div class="container-fluid">
+    <a class="navbar-brand" href="{% url 'home' %}">
+      <i class="fas fa-leaf text-success me-2"></i>FairTrade Agri Portal
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarNav">
+      <ul class="navbar-nav ms-auto">
+        {% if user.is_authenticated %}
+          {% if user.is_staff or user.is_superuser %}
+            <li class="nav-item">
+              <a class="nav-link text-danger fw-bold" href="{% url 'admin_dashboard' %}">
+                <i class="fas fa-shield-alt me-1"></i>Admin Dashboard
+              </a>
+            </li>
+          {% endif %}
+          {% if user.is_farmer %}
+            <li class="nav-item">
+              <a class="nav-link" href="{% url 'farmer_dashboard' %}">
+                <i class="fas fa-tachometer-alt me-1"></i>Farmer Dashboard
+              </a>
+            </li>
+          {% endif %}
+          {% if user.is_buyer %}
+            <li class="nav-item">
+              <a class="nav-link" href="{% url 'buyer_dashboard' %}">
+                <i class="fas fa-shopping-cart me-1"></i>Buyer Dashboard
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="{% url 'buyer_orders' %}">
+                <i class="fas fa-list me-1"></i>My Orders
+              </a>
+            </li>
+          {% endif %}
+          <li class="nav-item">
+            <a class="nav-link" href="{% url 'logout' %}">
+              <i class="fas fa-sign-out-alt me-1"></i>Logout ({{ user.username }})
+            </a>
+          </li>
+        {% else %}
+          <li class="nav-item">
+            <a class="nav-link" href="{% url 'login' %}">
+              <i class="fas fa-sign-in-alt me-1"></i>Login
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="{% url 'register' %}">
+              <i class="fas fa-user-plus me-1"></i>Register
+            </a>
+          </li>
+        {% endif %}
+      </ul>
+    </div>
+  </div>
+</nav>
+<div class="main-content">
+  <div class="container animate-fade-in">
+    {% if messages %}
+      {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show mt-3" role="alert">
+          <i class="fas fa-{% if message.tags == 'success' %}check-circle{% elif message.tags == 'error' %}exclamation-triangle{% else %}info-circle{% endif %} me-2"></i>
+          {{ message }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+      {% endfor %}
+    {% endif %}
+    {% block content %}{% endblock %}
+  </div>
+</div>
+
+<!-- Footer -->
+<footer class="bg-white mt-auto py-4 border-top">
+  <div class="container">
+    <div class="row">
+      <div class="col-md-6">
+        <h5><i class="fas fa-leaf text-success me-2"></i>FairTrade Agri Portal</h5>
+        <p class="text-muted">Connecting farmers directly with buyers for fair and sustainable agriculture.</p>
+      </div>
+      <div class="col-md-3">
+        <h6>Quick Links</h6>
+        <ul class="list-unstyled">
+          <li><a href="{% url 'home' %}" class="text-decoration-none">Home</a></li>
+          <li><a href="{% url 'market_prices' %}" class="text-decoration-none">Market Prices</a></li>
+          {% if user.is_authenticated %}
+            {% if user.is_farmer %}
+              <li><a href="{% url 'farmer_dashboard' %}" class="text-decoration-none">Dashboard</a></li>
+            {% endif %}
+            {% if user.is_buyer %}
+              <li><a href="{% url 'buyer_dashboard' %}" class="text-decoration-none">Browse Produce</a></li>
+            {% endif %}
+          {% endif %}
+        </ul>
+      </div>
+      <div class="col-md-3">
+        <h6>Contact</h6>
+        <p class="text-muted mb-1"><i class="fas fa-envelope me-2"></i>support@fairtradeagri.com</p>
+        <p class="text-muted mb-1"><i class="fas fa-phone me-2"></i>+91-1234567890</p>
+      </div>
+    </div>
+    <hr>
+    <div class="text-center text-muted">
+      <small>&copy; 2024 FairTrade Agri Portal. All rights reserved.</small>
+    </div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+// Add loading states to forms
+document.addEventListener('DOMContentLoaded', function() {
+    const forms = document.querySelectorAll('form');
+    forms.forEach(form => {
+        form.addEventListener('submit', function(e) {
+            const submitBtn = form.querySelector('button[type="submit"]');
+            if (submitBtn) {
+                submitBtn.innerHTML = '<span class="loading-spinner me-2"></span>Processing...';
+                submitBtn.disabled = true;
+            }
+        });
+    });
+
+    // Add smooth scrolling
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function (e) {
+            e.preventDefault();
+            document.querySelector(this.getAttribute('href')).scrollIntoView({
+                behavior: 'smooth'
+            });
+        });
+    });
+
+    // Auto-hide alerts after 5 seconds
+    setTimeout(function() {
+        const alerts = document.querySelectorAll('.alert');
+        alerts.forEach(alert => {
+            const bsAlert = new bootstrap.Alert(alert);
+            bsAlert.close();
+        });
+    }, 5000);
+});
+</script>
+</body>
+</html>

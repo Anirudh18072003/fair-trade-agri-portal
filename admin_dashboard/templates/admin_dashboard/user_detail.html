@@ -1,0 +1,255 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row">
+    <div class="col-12 mb-4">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h2><i class="fas fa-user text-primary me-2"></i>User Details</h2>
+                <p class="lead text-muted">{{ user.username }}</p>
+            </div>
+            <div>
+                <a href="{% url 'admin_manage_users' %}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left me-1"></i>Back to Users
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12 col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="fas fa-info-circle me-2"></i>User Information</h5>
+            </div>
+            <div class="card-body">
+                <table class="table">
+                    <tr>
+                        <th>Username:</th>
+                        <td>{{ user.username }}</td>
+                    </tr>
+                    <tr>
+                        <th>Email:</th>
+                        <td>{{ user.email|default:"Not provided" }}</td>
+                    </tr>
+                    <tr>
+                        <th>Status:</th>
+                        <td>
+                            {% if user.is_active %}
+                            <span class="badge bg-success">Active</span>
+                            {% else %}
+                            <span class="badge bg-danger">Inactive</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>Roles:</th>
+                        <td>
+                            {% if user.is_farmer %}<span class="badge bg-success">Farmer</span>{% endif %}
+                            {% if user.is_buyer %}<span class="badge bg-primary">Buyer</span>{% endif %}
+                            {% if user.is_staff %}<span class="badge bg-danger">Admin</span>{% endif %}
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>Joined:</th>
+                        <td>{{ user.date_joined|date:"F d, Y H:i" }}</td>
+                    </tr>
+                    <tr>
+                        <th>Last Login:</th>
+                        <td>{{ user.last_login|date:"F d, Y H:i"|default:"Never" }}</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-12 col-md-6 mb-4">
+        {% if farmer_profile %}
+        <div class="card mb-3">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="fas fa-tractor me-2"></i>Farmer Profile</h5>
+            </div>
+            <div class="card-body">
+                <table class="table">
+                    <tr>
+                        <th>Location:</th>
+                        <td>{{ farmer_profile.location|default:"Not specified" }}</td>
+                    </tr>
+                    <tr>
+                        <th>Contact:</th>
+                        <td>{{ farmer_profile.contact_number|default:"Not specified" }}</td>
+                    </tr>
+                    <tr>
+                        <th>Verified:</th>
+                        <td>
+                            {% if farmer_profile.verified %}
+                            <span class="badge bg-success">Verified</span>
+                            <a href="{% url 'admin_unverify_farmer' farmer_profile.id %}" 
+                               class="btn btn-sm btn-warning ms-2"
+                               onclick="return confirm('Unverify this farmer?')">
+                                Unverify
+                            </a>
+                            {% else %}
+                            <span class="badge bg-warning">Not Verified</span>
+                            <a href="{% url 'admin_verify_farmer' farmer_profile.id %}" 
+                               class="btn btn-sm btn-success ms-2"
+                               onclick="return confirm('Verify this farmer?')">
+                                Verify
+                            </a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+        
+        <!-- Farmer Earnings Section -->
+        <div class="card mb-3 border-warning">
+            <div class="card-header bg-warning text-dark">
+                <h5 class="mb-0"><i class="fas fa-rupee-sign me-2"></i>Farmer Earnings & Statistics</h5>
+            </div>
+            <div class="card-body">
+                <div class="row text-center mb-3">
+                    <div class="col-12">
+                        <h3 class="text-success mb-2">₹{{ farmer_earnings|floatformat:2 }}</h3>
+                        <p class="text-muted mb-0">Total Earnings from Completed Orders</p>
+                    </div>
+                </div>
+                <hr>
+                <div class="row g-2">
+                    <div class="col-6 mb-2">
+                        <strong>Total Orders:</strong><br>
+                        <span class="fs-5">{{ farmer_total_orders }}</span>
+                    </div>
+                    <div class="col-6 mb-2">
+                        <strong>Completed:</strong><br>
+                        <span class="fs-5 text-success">{{ farmer_completed_orders }}</span>
+                    </div>
+                    <div class="col-6 mb-2">
+                        <strong>Pending:</strong><br>
+                        <span class="fs-5 text-warning">{{ farmer_pending_orders }}</span>
+                    </div>
+                    <div class="col-6 mb-2">
+                        <strong>Accepted:</strong><br>
+                        <span class="fs-5 text-info">{{ farmer_accepted_orders }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+        
+        {% if buyer_profile %}
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="fas fa-shopping-cart me-2"></i>Buyer Profile</h5>
+            </div>
+            <div class="card-body">
+                <table class="table">
+                    <tr>
+                        <th>Business Name:</th>
+                        <td>{{ buyer_profile.business_name|default:"Not specified" }}</td>
+                    </tr>
+                    <tr>
+                        <th>Business Type:</th>
+                        <td>{{ buyer_profile.get_business_type_display }}</td>
+                    </tr>
+                    <tr>
+                        <th>Location:</th>
+                        <td>{{ buyer_profile.location|default:"Not specified" }}</td>
+                    </tr>
+                    <tr>
+                        <th>Contact:</th>
+                        <td>{{ buyer_profile.contact_number|default:"Not specified" }}</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+{% if user_produce %}
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="fas fa-boxes me-2"></i>User's Produce ({{ user_produce|length }})</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Quantity</th>
+                                <th>Price/kg</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for produce in user_produce %}
+                            <tr>
+                                <td>{{ produce.name }}</td>
+                                <td>{{ produce.quantity_kg }} kg</td>
+                                <td>₹{{ produce.price_per_kg }}</td>
+                                <td>
+                                    {% if produce.is_approved %}
+                                    <span class="badge bg-success">Approved</span>
+                                    {% else %}
+                                    <span class="badge bg-warning">Pending</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% if user_orders %}
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="fas fa-shopping-cart me-2"></i>User's Orders ({{ user_orders|length }})</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Order ID</th>
+                                <th>Produce</th>
+                                <th>Quantity</th>
+                                <th>Total</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for order in user_orders %}
+                            <tr>
+                                <td>#{{ order.id }}</td>
+                                <td>{{ order.produce.name }}</td>
+                                <td>{{ order.quantity_kg }} kg</td>
+                                <td>₹{{ order.total_price }}</td>
+                                <td>
+                                    <span class="badge bg-{% if order.status == 'PENDING' %}warning{% elif order.status == 'ACCEPTED' %}info{% elif order.status == 'COMPLETED' %}success{% else %}secondary{% endif %}">
+                                        {{ order.status }}
+                                    </span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+

@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row">
+    <div class="col-12 mb-4">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h2><i class="fas fa-chart-line text-success me-2"></i>Manage Market Prices</h2>
+                <p class="lead text-muted">View and manage market price data</p>
+            </div>
+            <div>
+                <a href="{% url 'admin_dashboard' %}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left me-1"></i>Back to Dashboard
+                </a>
+                <a href="{% url 'market_prices' %}" class="btn btn-primary">
+                    <i class="fas fa-external-link-alt me-1"></i>View Market Prices Page
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Search and Filter -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <form method="GET" action="{% url 'admin_manage_market_prices' %}">
+                    <div class="row">
+                        <div class="col-12 col-md-5 mb-2">
+                            <input type="text" name="search" class="form-control" 
+                                   placeholder="Search by crop, state, or mandi..." 
+                                   value="{{ search_query }}">
+                        </div>
+                        <div class="col-12 col-md-4 mb-2">
+                            <input type="date" name="date" class="form-control" 
+                                   value="{{ date_filter }}">
+                        </div>
+                        <div class="col-12 col-md-3 mb-2">
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="fas fa-search me-1"></i>Search
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Market Prices List -->
+{% if prices %}
+<div class="card">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Crop</th>
+                        <th>State</th>
+                        <th>Mandi</th>
+                        <th>Price/kg</th>
+                        <th>Min Price</th>
+                        <th>Max Price</th>
+                        <th>Modal Price</th>
+                        <th>Arrivals</th>
+                        <th>Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for price in prices %}
+                    <tr>
+                        <td><strong>{{ price.crop }}</strong></td>
+                        <td>{{ price.state|default:"-" }}</td>
+                        <td>{{ price.mandi|default:"-" }}</td>
+                        <td class="fw-bold text-success">₹{{ price.price_per_kg }}</td>
+                        <td>{{ price.min_price|default:"-" }}</td>
+                        <td>{{ price.max_price|default:"-" }}</td>
+                        <td>{{ price.modal_price|default:"-" }}</td>
+                        <td>{{ price.arrivals|default:"-" }}</td>
+                        <td>{{ price.date|date:"M d, Y" }}</td>
+                        <td>
+                            <a href="{% url 'admin_delete_market_price' price.id %}" 
+                               class="btn btn-danger btn-sm"
+                               onclick="return confirm('Delete this market price entry?')">
+                                <i class="fas fa-trash"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="card-footer text-muted">
+        <small>Showing {{ prices|length }} result{{ prices|length|pluralize }}. Use search to find specific prices.</small>
+    </div>
+</div>
+{% else %}
+<div class="card border-info">
+    <div class="card-body text-center py-5">
+        <i class="fas fa-chart-line fa-4x text-info mb-3"></i>
+        <h4 class="card-title">No market prices found</h4>
+        <p class="card-text">No market prices match your search criteria.</p>
+        <a href="{% url 'market_prices' %}" class="btn btn-primary">
+            <i class="fas fa-sync-alt me-1"></i>Fetch Latest Prices
+        </a>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+

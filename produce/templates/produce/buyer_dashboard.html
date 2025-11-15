@@ -1,0 +1,200 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row">
+    <div class="col-12 mb-4">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h2><i class="fas fa-shopping-cart text-primary me-2"></i>Available Produce</h2>
+                <p class="lead text-muted">Browse fresh produce from verified farmers</p>
+            </div>
+            <div class="text-end">
+                <span class="badge bg-success fs-6 px-3 py-2">
+                    <i class="fas fa-leaf me-1"></i>{{ farmers_with_produces|length }} Farmers Online
+                </span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12 col-md-3 mb-4 mb-md-0">
+        <div class="card mb-4 sticky-top" style="top: 20px;">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="fas fa-search me-2"></i>Search Produce</h5>
+            </div>
+            <div class="card-body">
+                <form method="GET" action="{% url 'buyer_dashboard' %}">
+                    <div class="mb-3">
+                        <label for="search" class="form-label fw-bold">Search by Produce Name:</label>
+                        <input type="text" name="search" id="search" class="form-control"
+                               value="{{ search_query }}"
+                               placeholder="e.g., tomatoes, potatoes, onions">
+                        <small class="form-text text-muted">Try: wheat, rice, maize, vegetables</small>
+                    </div>
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-search me-2"></i>Search
+                        </button>
+                        <a href="{% url 'buyer_dashboard' %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-times me-2"></i>Clear
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="fas fa-chart-line me-2"></i>Market Prices</h5>
+            </div>
+            <div class="card-body">
+                {% if market_prices %}
+                <div style="max-height: 400px; overflow-y: auto;">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Crop</th>
+                                <th>Price</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for mp in market_prices %}
+                            <tr>
+                                <td><strong>{{ mp.crop }}</strong></td>
+                                <td class="text-success fw-bold">₹{{ mp.price_per_kg }}/kg</td>
+                                <td>{{ mp.date|date:"M d" }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <a href="{% url 'market_prices' %}" class="btn btn-sm btn-outline-primary mt-2 w-100">
+                    <i class="fas fa-external-link-alt me-1"></i>View All Prices
+                </a>
+                {% else %}
+                <div class="text-center text-muted">
+                    <i class="fas fa-chart-line fa-2x mb-2"></i>
+                    <p>No market prices available</p>
+                    <a href="{% url 'market_prices' %}" class="btn btn-sm btn-primary">
+                        Fetch Latest Prices
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-md-9">
+        {% if farmers_with_produces %}
+        {% for farmer, produces in farmers_with_produces.items %}
+        <div class="card mb-4 shadow-sm">
+            <div class="card-header bg-light">
+                <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center">
+                    <div class="mb-2 mb-md-0">
+                        <h5 class="mb-1">
+                            <i class="fas fa-user-farmer text-success me-2"></i>{{ farmer.user.username }}
+                        </h5>
+                        <small class="text-muted d-block d-md-inline">
+                            <i class="fas fa-map-marker-alt me-1"></i>
+                            {{ farmer.location|default:"Location not specified" }}
+                            {% if farmer.contact_number %}
+                            <span class="d-block d-md-inline">| <i class="fas fa-phone me-1"></i>{{ farmer.contact_number }}</span>
+                            {% endif %}
+                        </small>
+                    </div>
+                    <div class="text-start text-md-end">
+                        <span class="badge bg-primary">{{ produces|length }} Product{{ produces|length|pluralize }}</span>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    {% for produce in produces %}
+                    <div class="col-12 col-sm-6 col-lg-6 col-xl-4 mb-4">
+                        <div class="card h-100 border-0 shadow-sm">
+                            {% if produce.image %}
+                            <img src="{{ produce.image.url }}" class="card-img-top" alt="{{ produce.name }}" style="height: 180px; object-fit: cover;">
+                            {% else %}
+                            <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 180px;">
+                                <i class="fas fa-image fa-3x text-muted"></i>
+                            </div>
+                            {% endif %}
+                            <div class="card-body">
+                                <h6 class="card-title fw-bold">{{ produce.name }}</h6>
+                                <div class="mb-2">
+                                    <span class="badge bg-success me-2">
+                                        <i class="fas fa-rupee-sign me-1"></i>{{ produce.price_per_kg }}/kg
+                                    </span>
+                                    <small class="text-muted">{{ produce.quantity_kg }} kg available</small>
+                                </div>
+                                {% if produce.description %}
+                                <p class="card-text small text-muted">{{ produce.description|truncatewords:15 }}</p>
+                                {% endif %}
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <small class="text-muted">
+                                        <i class="fas fa-calendar me-1"></i>{{ produce.created_at|date:"M d, Y" }}
+                                    </small>
+                                    {% if produce.is_approved %}
+                                        <span class="badge bg-success">
+                                            <i class="fas fa-check me-1"></i>Verified
+                                        </span>
+                                    {% else %}
+                                        <span class="badge bg-warning">
+                                            <i class="fas fa-clock me-1"></i>Pending
+                                        </span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="card-footer bg-transparent border-0">
+                                <div class="d-grid gap-2">
+                                    <a href="{% url 'produce_detail' produce.id %}" class="btn btn-outline-primary btn-sm">
+                                        <i class="fas fa-eye me-1"></i>View Details
+                                    </a>
+                                    <a href="{% url 'place_order' produce.id %}" class="btn btn-success btn-sm">
+                                        <i class="fas fa-shopping-cart me-1"></i>Place Order
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+        {% elif no_results %}
+        <div class="card border-warning">
+            <div class="card-body text-center py-5">
+                <i class="fas fa-search fa-4x text-warning mb-3"></i>
+                <h4 class="card-title">No produce found</h4>
+                <p class="card-text">We couldn't find any produce matching "{{ search_query }}".</p>
+                <p class="text-muted">Try searching for different keywords or browse all available produce.</p>
+                <div class="mt-4">
+                    <a href="{% url 'buyer_dashboard' %}" class="btn btn-primary me-2">
+                        <i class="fas fa-list me-1"></i>Browse All Produce
+                    </a>
+                    <button class="btn btn-outline-secondary" onclick="document.getElementById('search').focus()">
+                        <i class="fas fa-search me-1"></i>Try Different Search
+                    </button>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="card border-info">
+            <div class="card-body text-center py-5">
+                <i class="fas fa-box-open fa-4x text-info mb-3"></i>
+                <h4 class="card-title">No produce available</h4>
+                <p class="card-text">There are currently no products listed on the platform.</p>
+                <p class="text-muted">Check back later or contact support if you need specific produce.</p>
+                <div class="mt-4">
+                    <a href="{% url 'market_prices' %}" class="btn btn-outline-primary">
+                        <i class="fas fa-chart-line me-1"></i>Check Market Prices
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

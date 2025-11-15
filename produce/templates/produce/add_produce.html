@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-12 col-md-10 col-lg-8">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h4 class="mb-0"><i class="fas fa-plus me-2"></i>Add New Produce</h4>
+            </div>
+            <div class="card-body">
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div class="row">
+                        <div class="col-12 col-md-6 mb-3">
+                            <label for="name" class="form-label fw-bold">
+                                <i class="fas fa-tag me-1"></i>Produce Name:
+                            </label>
+                            <input type="text" name="name" id="name" class="form-control" required
+                                   placeholder="e.g., Tomatoes, Wheat, Rice">
+                        </div>
+                        <div class="col-12 col-md-6 mb-3">
+                            <label for="quantity_kg" class="form-label fw-bold">
+                                <i class="fas fa-weight me-1"></i>Quantity (kg):
+                            </label>
+                            <input type="number" step="0.01" name="quantity_kg" id="quantity_kg" 
+                                   class="form-control" required min="0.01" placeholder="0.00">
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-12 col-md-6 mb-3">
+                            <label for="price_per_kg" class="form-label fw-bold">
+                                <i class="fas fa-rupee-sign me-1"></i>Price per kg (₹):
+                            </label>
+                            <input type="number" step="0.01" name="price_per_kg" id="price_per_kg" 
+                                   class="form-control" required min="0.01" placeholder="0.00">
+                        </div>
+                        <div class="col-12 col-md-6 mb-3">
+                            <label for="image" class="form-label fw-bold">
+                                <i class="fas fa-image me-1"></i>Product Image:
+                            </label>
+                            <input type="file" name="image" id="image" class="form-control" 
+                                   accept="image/*">
+                            <small class="form-text text-muted">Optional: Upload a clear image of your produce</small>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="description" class="form-label fw-bold">
+                            <i class="fas fa-align-left me-1"></i>Description:
+                        </label>
+                        <textarea name="description" id="description" class="form-control" 
+                                  rows="4" placeholder="Describe your produce quality, freshness, organic certification, etc."></textarea>
+                    </div>
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" name="is_active" id="is_active" class="form-check-input" checked>
+                        <label class="form-check-label fw-bold" for="is_active">
+                            <i class="fas fa-eye me-1"></i>Make this product visible to buyers immediately
+                        </label>
+                        <small class="form-text text-muted">Uncheck if you want to save as draft</small>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-success btn-lg">
+                            <i class="fas fa-save me-2"></i>Add Produce
+                        </button>
+                        <a href="{% url 'farmer_dashboard' %}" class="btn btn-secondary btn-lg">
+                            <i class="fas fa-times me-2"></i>Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="card mt-4">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="fas fa-lightbulb me-2"></i>Tips for Better Listings</h5>
+            </div>
+            <div class="card-body">
+                    <div class="row">
+                        <div class="col-12 col-md-6 mb-3 mb-md-0">
+                        <h6><i class="fas fa-camera text-success me-2"></i>Good Photos</h6>
+                        <ul class="small mb-3">
+                            <li>Use natural lighting</li>
+                            <li>Show actual product quality</li>
+                            <li>Include size reference if possible</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6><i class="fas fa-tags text-success me-2"></i>Pricing</h6>
+                        <ul class="small mb-3">
+                            <li>Check market prices for reference</li>
+                            <li>Factor in quality and freshness</li>
+                            <li>Consider transportation costs</li>
+                        </ul>
+                    </div>
+                </div>
+                    <div class="row">
+                        <div class="col-12 col-md-6 mb-3 mb-md-0">
+                        <h6><i class="fas fa-edit text-success me-2"></i>Description</h6>
+                        <ul class="small mb-3">
+                            <li>Mention quality and freshness</li>
+                            <li>Include harvest/packaging date</li>
+                            <li>Note any special features</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6><i class="fas fa-clock text-success me-2"></i>Updates</h6>
+                        <ul class="small mb-0">
+                            <li>Update quantities regularly</li>
+                            <li>Remove sold out items</li>
+                            <li>Respond to buyer inquiries</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

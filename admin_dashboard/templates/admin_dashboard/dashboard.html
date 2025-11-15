@@ -1,0 +1,238 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row">
+    <div class="col-12 mb-4">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h2><i class="fas fa-shield-alt text-danger me-2"></i>Admin Dashboard</h2>
+                <p class="lead text-muted">Welcome, {{ request.user.username }}! Manage your platform.</p>
+            </div>
+            <div class="text-end">
+                <span class="badge bg-danger fs-6 px-3 py-2">
+                    <i class="fas fa-user-shield me-1"></i>Administrator
+                </span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row mb-4">
+    <div class="col-12 col-sm-6 col-md-4 mb-3">
+        <div class="card text-center h-100 border-primary">
+            <div class="card-body">
+                <i class="fas fa-users fa-2x text-primary mb-2"></i>
+                <h3 class="card-title">{{ total_users }}</h3>
+                <p class="card-text text-muted">Total Users</p>
+                <small class="text-muted">{{ total_farmers }} Farmers | {{ total_buyers }} Buyers</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-sm-6 col-md-4 mb-3">
+        <div class="card text-center h-100 border-success">
+            <div class="card-body">
+                <i class="fas fa-boxes fa-2x text-success mb-2"></i>
+                <h3 class="card-title">{{ total_produce }}</h3>
+                <p class="card-text text-muted">Total Produce</p>
+                <small class="text-muted">{{ pending_approval }} Pending | {{ active_produce }} Active</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-sm-6 col-md-4 mb-3">
+        <div class="card text-center h-100 border-info">
+            <div class="card-body">
+                <i class="fas fa-shopping-cart fa-2x text-info mb-2"></i>
+                <h3 class="card-title">{{ total_orders }}</h3>
+                <p class="card-text text-muted">Total Orders</p>
+                <small class="text-muted">{{ pending_orders }} Pending | {{ completed_orders }} Completed</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="fas fa-bolt me-2"></i>Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-12 col-sm-6 col-md-3 mb-2">
+                        <a href="{% url 'admin_manage_produce' %}?status=pending" class="btn btn-warning w-100">
+                            <i class="fas fa-clock me-2"></i>Review Pending Produce ({{ pending_approval }})
+                        </a>
+                    </div>
+                    <div class="col-12 col-sm-6 col-md-3 mb-2">
+                        <a href="{% url 'admin_manage_users' %}" class="btn btn-primary w-100">
+                            <i class="fas fa-users me-2"></i>Manage Users
+                        </a>
+                    </div>
+                    <div class="col-12 col-sm-6 col-md-3 mb-2">
+                        <a href="{% url 'admin_manage_orders' %}" class="btn btn-info w-100">
+                            <i class="fas fa-list me-2"></i>Manage Orders
+                        </a>
+                    </div>
+                    <div class="col-12 col-sm-6 col-md-3 mb-2">
+                        <a href="{% url 'admin_manage_market_prices' %}" class="btn btn-success w-100">
+                            <i class="fas fa-chart-line me-2"></i>Market Prices
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Detailed Statistics -->
+<div class="row">
+    <div class="col-12 col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="fas fa-chart-pie me-2"></i>Order Status Breakdown</h5>
+            </div>
+            <div class="card-body">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Status</th>
+                            <th>Count</th>
+                            <th>Percentage</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><span class="badge bg-warning">Pending</span></td>
+                            <td>{{ pending_orders }}</td>
+                            <td>{% if total_orders %}{% widthratio pending_orders total_orders 100 %}%{% else %}0%{% endif %}</td>
+                        </tr>
+                        <tr>
+                            <td><span class="badge bg-info">Accepted</span></td>
+                            <td>{{ accepted_orders }}</td>
+                            <td>{% if total_orders %}{% widthratio accepted_orders total_orders 100 %}%{% else %}0%{% endif %}</td>
+                        </tr>
+                        <tr>
+                            <td><span class="badge bg-success">Completed</span></td>
+                            <td>{{ completed_orders }}</td>
+                            <td>{% if total_orders %}{% widthratio completed_orders total_orders 100 %}%{% else %}0%{% endif %}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="fas fa-seedling me-2"></i>Produce Statistics</h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>Total Produce Items</span>
+                        <strong>{{ total_produce }}</strong>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>Approved Produce</span>
+                        <strong class="text-success">{{ approved_produce }}</strong>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>Active Produce</span>
+                        <strong class="text-primary">{{ active_produce }}</strong>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>Pending Approval</span>
+                        <strong class="text-warning">{{ pending_approval }}</strong>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Activity -->
+<div class="row">
+    <div class="col-12 col-md-4 mb-4">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="fas fa-shopping-cart me-2"></i>Recent Orders</h5>
+            </div>
+            <div class="card-body" style="max-height: 300px; overflow-y: auto;">
+                {% if recent_orders %}
+                <ul class="list-group list-group-flush">
+                    {% for order in recent_orders %}
+                    <li class="list-group-item">
+                        <small><strong>#{{ order.id }}</strong> - {{ order.produce.name }}</small><br>
+                        <small class="text-muted">{{ order.buyer.username }} | 
+                            <span class="badge bg-{% if order.status == 'PENDING' %}warning{% elif order.status == 'ACCEPTED' %}info{% elif order.status == 'COMPLETED' %}success{% else %}secondary{% endif %}">
+                                {{ order.status }}
+                            </span>
+                        </small>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="text-muted">No recent orders</p>
+                {% endif %}
+                <a href="{% url 'admin_manage_orders' %}" class="btn btn-sm btn-primary mt-2 w-100">View All Orders</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-md-4 mb-4">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="fas fa-boxes me-2"></i>Recent Produce</h5>
+            </div>
+            <div class="card-body" style="max-height: 300px; overflow-y: auto;">
+                {% if recent_produce %}
+                <ul class="list-group list-group-flush">
+                    {% for produce in recent_produce %}
+                    <li class="list-group-item">
+                        <small><strong>{{ produce.name }}</strong></small><br>
+                        <small class="text-muted">{{ produce.farmer.user.username }} | 
+                            {% if produce.is_approved %}
+                                <span class="badge bg-success">Approved</span>
+                            {% else %}
+                                <span class="badge bg-warning">Pending</span>
+                            {% endif %}
+                        </small>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="text-muted">No recent produce</p>
+                {% endif %}
+                <a href="{% url 'admin_manage_produce' %}" class="btn btn-sm btn-success mt-2 w-100">View All Produce</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-md-4 mb-4">
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="fas fa-user-plus me-2"></i>Recent Users</h5>
+            </div>
+            <div class="card-body" style="max-height: 300px; overflow-y: auto;">
+                {% if recent_users %}
+                <ul class="list-group list-group-flush">
+                    {% for user in recent_users %}
+                    <li class="list-group-item">
+                        <small><strong>{{ user.username }}</strong></small><br>
+                        <small class="text-muted">
+                            {% if user.is_farmer %}<span class="badge bg-success">Farmer</span>{% endif %}
+                            {% if user.is_buyer %}<span class="badge bg-primary">Buyer</span>{% endif %}
+                            | {{ user.date_joined|date:"M d" }}
+                        </small>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="text-muted">No recent users</p>
+                {% endif %}
+                <a href="{% url 'admin_manage_users' %}" class="btn btn-sm btn-info mt-2 w-100">View All Users</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

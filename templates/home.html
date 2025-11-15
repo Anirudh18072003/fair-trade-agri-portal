@@ -1,0 +1,169 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="jumbotron bg-primary text-white rounded mb-4">
+    <h1 class="display-4"><i class="fas fa-seedling me-3"></i>FairTrade Agri Portal</h1>
+    <p class="lead">Connecting farmers directly with buyers for fair trade agriculture products.</p>
+    <hr class="my-4">
+    <p>Buy fresh produce directly from farmers or sell your agricultural products at fair prices.</p>
+    {% if not user.is_authenticated %}
+    <p class="lead">
+        <a class="btn btn-light btn-lg me-3" href="{% url 'register' %}" role="button">
+            <i class="fas fa-user-plus me-2"></i>Get Started
+        </a>
+        <a class="btn btn-outline-light btn-lg" href="{% url 'login' %}" role="button">
+            <i class="fas fa-sign-in-alt me-2"></i>Login
+        </a>
+    </p>
+    {% else %}
+    <p class="lead">
+        {% if user.is_farmer %}
+            <a class="btn btn-success btn-lg me-3" href="{% url 'farmer_dashboard' %}" role="button">
+                <i class="fas fa-tachometer-alt me-2"></i>Go to Farmer Dashboard
+            </a>
+        {% endif %}
+        {% if user.is_buyer %}
+            <a class="btn btn-info btn-lg" href="{% url 'buyer_dashboard' %}" role="button">
+                <i class="fas fa-shopping-cart me-2"></i>Browse Produce
+            </a>
+        {% endif %}
+    </p>
+    {% endif %}
+</div>
+
+<div class="row">
+    <div class="col-12 col-md-4 mb-4">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <i class="fas fa-tractor fa-3x text-success mb-3"></i>
+                <h5 class="card-title">For Farmers</h5>
+                <p class="card-text">List your produce, set fair prices, and connect directly with buyers. No middlemen, better profits.</p>
+                <ul class="list-unstyled text-start">
+                    <li><i class="fas fa-check text-success me-2"></i>Direct buyer connection</li>
+                    <li><i class="fas fa-check text-success me-2"></i>Fair pricing control</li>
+                    <li><i class="fas fa-check text-success me-2"></i>Real-time market data</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-md-4 mb-4">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <i class="fas fa-shopping-basket fa-3x text-primary mb-3"></i>
+                <h5 class="card-title">For Buyers</h5>
+                <p class="card-text">Browse fresh produce from verified farmers. Get quality products at fair prices, directly from source.</p>
+                <ul class="list-unstyled text-start">
+                    <li><i class="fas fa-check text-success me-2"></i>Fresh from farm</li>
+                    <li><i class="fas fa-check text-success me-2"></i>Verified farmers</li>
+                    <li><i class="fas fa-check text-success me-2"></i>Transparent pricing</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-md-4 mb-4">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <i class="fas fa-chart-line fa-3x text-info mb-3"></i>
+                <h5 class="card-title">Market Intelligence</h5>
+                <p class="card-text">Stay updated with current market rates to make informed pricing and purchasing decisions.</p>
+                <a href="{% url 'market_prices' %}" class="btn btn-outline-primary">
+                    <i class="fas fa-chart-bar me-2"></i>View Market Prices
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Statistics Section -->
+<div class="row mt-5">
+    <div class="col-12">
+        <h3 class="text-center mb-4">Platform Statistics</h3>
+    </div>
+    <div class="col-6 col-md-3 text-center mb-3">
+        <div class="card">
+            <div class="card-body">
+                <h2 class="text-primary"><i class="fas fa-users"></i></h2>
+                <h4>100+</h4>
+                <p class="text-muted">Active Farmers</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3 text-center mb-3">
+        <div class="card">
+            <div class="card-body">
+                <h2 class="text-success"><i class="fas fa-store"></i></h2>
+                <h4>50+</h4>
+                <p class="text-muted">Verified Buyers</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3 text-center mb-3">
+        <div class="card">
+            <div class="card-body">
+                <h2 class="text-info"><i class="fas fa-boxes"></i></h2>
+                <h4>500+</h4>
+                <p class="text-muted">Products Listed</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3 text-center mb-3">
+        <div class="card">
+            <div class="card-body">
+                <h2 class="text-warning"><i class="fas fa-handshake"></i></h2>
+                <h4>1000+</h4>
+                <p class="text-muted">Successful Transactions</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Testimonials Section -->
+<div class="row mt-5">
+    <div class="col-12">
+        <h3 class="text-center mb-4">What Our Users Say</h3>
+    </div>
+    <div class="col-12 col-md-6 mb-4">
+        <div class="card">
+            <div class="card-body">
+                <div class="d-flex">
+                    <div class="flex-shrink-0">
+                        <i class="fas fa-user-circle fa-3x text-primary me-3"></i>
+                    </div>
+                    <div class="flex-grow-1">
+                        <h6 class="card-title">Rajesh Kumar, Farmer</h6>
+                        <p class="card-text">"This platform has helped me connect directly with farmers and get fair prices for my produce. No more middlemen taking away my profits!"</p>
+                        <div class="text-warning">
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-md-6 mb-4">
+        <div class="card">
+            <div class="card-body">
+                <div class="d-flex">
+                    <div class="flex-shrink-0">
+                        <i class="fas fa-user-circle fa-3x text-success me-3"></i>
+                    </div>
+                    <div class="flex-grow-1">
+                        <h6 class="card-title">Priya Sharma, Restaurant Owner</h6>
+                        <p class="card-text">"I can now source fresh vegetables directly from local farmers. The quality is excellent and prices are reasonable. Highly recommended!"</p>
+                        <div class="text-warning">
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

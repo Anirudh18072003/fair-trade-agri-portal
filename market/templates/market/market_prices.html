@@ -1,0 +1,204 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row">
+    <div class="col-12 mb-4">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h2><i class="fas fa-chart-line text-info me-2"></i>Market Prices</h2>
+                <p class="lead text-muted">Current agricultural commodity prices</p>
+            </div>
+            <div class="text-end">
+                <button class="btn btn-primary" onclick="fetchLatestPrices()">
+                    <i class="fas fa-sync-alt me-1"></i>Fetch Latest Prices
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12 col-md-3 mb-4 mb-md-0">
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="fas fa-search me-2"></i>Search Filters</h5>
+            </div>
+            <div class="card-body">
+                <form method="GET" action="{% url 'market_prices' %}">
+                    <div class="mb-3">
+                        <label for="crop" class="form-label fw-bold">Crop:</label>
+                        <input type="text" name="crop" id="crop" class="form-control" 
+                               value="{{ crop_query }}" placeholder="e.g., wheat, rice">
+                    </div>
+                    <div class="mb-3">
+                        <label for="state" class="form-label fw-bold">State:</label>
+                        <input type="text" name="state" id="state" class="form-control" 
+                               value="{{ state_query }}" placeholder="e.g., Punjab, Haryana">
+                    </div>
+                    <div class="mb-3">
+                        <label for="date" class="form-label fw-bold">Date:</label>
+                        <input type="date" name="date" id="date" class="form-control" 
+                               value="{{ date_query }}">
+                    </div>
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-search me-2"></i>Search
+                        </button>
+                        <a href="{% url 'market_prices' %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-times me-2"></i>Clear
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="fas fa-tags me-2"></i>Popular Crops</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    {% for crop in unique_crops %}
+                    <a href="?crop={{ crop }}" class="btn btn-outline-success btn-sm">
+                        {{ crop }}
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-md-9">
+        {% if prices %}
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0">
+                    <i class="fas fa-chart-bar me-2"></i>
+                    {% if crop_query or state_query or date_query %}
+                        Filtered Results
+                        {% if crop_query %} - {{ crop_query }}{% endif %}
+                        {% if state_query %} - {{ state_query }}{% endif %}
+                        {% if date_query %} - {{ date_query }}{% endif %}
+                    {% else %}
+                        All Market Prices
+                    {% endif %}
+                </h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th><i class="fas fa-seedling me-1"></i>Crop</th>
+                                <th><i class="fas fa-map-marker-alt me-1"></i>State</th>
+                                <th><i class="fas fa-store me-1"></i>Mandi</th>
+                                <th><i class="fas fa-rupee-sign me-1"></i>Price/kg</th>
+                                <th><i class="fas fa-arrow-down me-1"></i>Min Price</th>
+                                <th><i class="fas fa-arrow-up me-1"></i>Max Price</th>
+                                <th><i class="fas fa-balance-scale me-1"></i>Modal Price</th>
+                                <th><i class="fas fa-weight me-1"></i>Arrivals (Qtl)</th>
+                                <th><i class="fas fa-calendar me-1"></i>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for price in prices %}
+                            <tr>
+                                <td>
+                                    <strong class="text-success">{{ price.crop }}</strong>
+                                </td>
+                                <td>{{ price.state|default:"-" }}</td>
+                                <td>{{ price.mandi|default:"-" }}</td>
+                                <td class="fw-bold text-primary">₹{{ price.price_per_kg }}</td>
+                                <td>{{ price.min_price|default:"-" }}</td>
+                                <td>{{ price.max_price|default:"-" }}</td>
+                                <td>{{ price.modal_price|default:"-" }}</td>
+                                <td>{{ price.arrivals|default:"-" }}</td>
+                                <td>{{ price.date|date:"M d, Y" }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="card-footer text-muted">
+                <small>Showing {{ prices|length }} result{{ prices|pluralize }}. Prices are updated regularly from official sources.</small>
+            </div>
+        </div>
+        {% else %}
+        <div class="card border-warning">
+            <div class="card-body text-center py-5">
+                <i class="fas fa-search fa-4x text-warning mb-3"></i>
+                <h4 class="card-title">No prices found</h4>
+                <p class="card-text">
+                    {% if crop_query or state_query or date_query %}
+                        No market prices found matching your search criteria.
+                    {% else %}
+                        No market prices available in the database.
+                    {% endif %}
+                </p>
+                <p class="text-muted">Try adjusting your search filters or fetch the latest prices.</p>
+                <div class="mt-4">
+                    {% if crop_query or state_query or date_query %}
+                    <a href="{% url 'market_prices' %}" class="btn btn-primary me-2">
+                        <i class="fas fa-list me-1"></i>View All Prices
+                    </a>
+                    {% endif %}
+                    <button class="btn btn-success" onclick="fetchLatestPrices()">
+                        <i class="fas fa-sync-alt me-1"></i>Fetch Latest Prices
+                    </button>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-light">
+                <h5 class="mb-0"><i class="fas fa-info-circle me-2"></i>About Market Prices</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6><i class="fas fa-database text-primary me-2"></i>Data Sources</h6>
+                        <ul class="small">
+                            <li>Agmarknet (Government of India)</li>
+                            <li>ENAM (Electronic National Agriculture Market)</li>
+                            <li>Data.gov.in APIs</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6><i class="fas fa-clock text-success me-2"></i>Update Frequency</h6>
+                        <ul class="small">
+                            <li>Daily updates from official sources</li>
+                            <li>Real-time data when available</li>
+                            <li>Historical data for trend analysis</li>
+                        </ul>
+                    </div>
+                </div>
+                <hr>
+                <p class="small text-muted mb-0">
+                    <strong>Note:</strong> Market prices are indicative and may vary based on location, quality, and market conditions. 
+                    Always verify current prices with local markets before making business decisions.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function fetchLatestPrices() {
+    if (confirm('This will fetch the latest market prices from external APIs. Continue?')) {
+        // Show loading state
+        const btn = event.target.closest('button');
+        const originalText = btn.innerHTML;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>Fetching...';
+        btn.disabled = true;
+        
+        // Redirect to fetch endpoint
+        window.location.href = '{% url "fetch_market_prices" %}';
+    }
+}
+</script>
+{% endblock %}

@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row">
+    <div class="col-12 mb-4">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h2><i class="fas fa-users text-primary me-2"></i>Manage Users</h2>
+                <p class="lead text-muted">View and manage all platform users</p>
+            </div>
+            <div>
+                <a href="{% url 'admin_dashboard' %}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left me-1"></i>Back to Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Search and Filter -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <form method="GET" action="{% url 'admin_manage_users' %}">
+                    <div class="row">
+                        <div class="col-12 col-md-6 mb-2">
+                            <input type="text" name="search" class="form-control" 
+                                   placeholder="Search by username or email..." 
+                                   value="{{ search_query }}">
+                        </div>
+                        <div class="col-12 col-md-4 mb-2">
+                            <select name="type" class="form-select">
+                                <option value="">All Users</option>
+                                <option value="farmer" {% if user_type == 'farmer' %}selected{% endif %}>Farmers</option>
+                                <option value="buyer" {% if user_type == 'buyer' %}selected{% endif %}>Buyers</option>
+                                <option value="admin" {% if user_type == 'admin' %}selected{% endif %}>Admins</option>
+                            </select>
+                        </div>
+                        <div class="col-12 col-md-2 mb-2">
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="fas fa-search me-1"></i>Search
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Users List -->
+{% if users %}
+<div class="card">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Username</th>
+                        <th>Email</th>
+                        <th>Roles</th>
+                        <th>Status</th>
+                        <th>Joined</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in users %}
+                    <tr>
+                        <td>
+                            <strong>{{ user.username }}</strong>
+                            {% if user.is_staff %}
+                            <br><small class="text-danger"><i class="fas fa-shield-alt"></i> Admin</small>
+                            {% endif %}
+                        </td>
+                        <td>{{ user.email|default:"-" }}</td>
+                        <td>
+                            {% if user.is_farmer %}
+                            <span class="badge bg-success">Farmer</span>
+                            {% endif %}
+                            {% if user.is_buyer %}
+                            <span class="badge bg-primary">Buyer</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if user.is_active %}
+                            <span class="badge bg-success">Active</span>
+                            {% else %}
+                            <span class="badge bg-danger">Inactive</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ user.date_joined|date:"M d, Y" }}</td>
+                        <td>
+                            <div class="btn-group-vertical btn-group-sm d-md-inline-flex" role="group">
+                                <a href="{% url 'admin_user_detail' user.id %}" class="btn btn-info btn-sm mb-1 mb-md-0">
+                                    <i class="fas fa-eye"></i> View
+                                </a>
+                                {% if user != request.user %}
+                                <a href="{% url 'admin_toggle_user_active' user.id %}" 
+                                   class="btn btn-{% if user.is_active %}warning{% else %}success{% endif %} btn-sm"
+                                   onclick="return confirm('{% if user.is_active %}Deactivate{% else %}Activate{% endif %} this user?')">
+                                    <i class="fas fa-{% if user.is_active %}ban{% else %}check{% endif %}"></i>
+                                </a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="card border-info">
+    <div class="card-body text-center py-5">
+        <i class="fas fa-users fa-4x text-info mb-3"></i>
+        <h4 class="card-title">No users found</h4>
+        <p class="card-text">No users match your search criteria.</p>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+

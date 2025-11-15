@@ -1,0 +1,144 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row">
+    <div class="col-12 mb-4">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h2><i class="fas fa-boxes text-success me-2"></i>Manage Produce</h2>
+                <p class="lead text-muted">Approve, reject, or manage produce listings</p>
+            </div>
+            <div>
+                <a href="{% url 'admin_dashboard' %}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left me-1"></i>Back to Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Search and Filter -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <form method="GET" action="{% url 'admin_manage_produce' %}">
+                    <div class="row">
+                        <div class="col-12 col-md-6 mb-2">
+                            <input type="text" name="search" class="form-control" 
+                                   placeholder="Search by name or farmer..." 
+                                   value="{{ search_query }}">
+                        </div>
+                        <div class="col-12 col-md-4 mb-2">
+                            <select name="status" class="form-select">
+                                <option value="">All Status</option>
+                                <option value="pending" {% if status_filter == 'pending' %}selected{% endif %}>Pending Approval</option>
+                                <option value="approved" {% if status_filter == 'approved' %}selected{% endif %}>Approved</option>
+                                <option value="active" {% if status_filter == 'active' %}selected{% endif %}>Active</option>
+                                <option value="inactive" {% if status_filter == 'inactive' %}selected{% endif %}>Inactive</option>
+                            </select>
+                        </div>
+                        <div class="col-12 col-md-2 mb-2">
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="fas fa-search me-1"></i>Search
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Produce List -->
+{% if produces %}
+<div class="card">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Image</th>
+                        <th>Name</th>
+                        <th>Farmer</th>
+                        <th>Quantity</th>
+                        <th>Price/kg</th>
+                        <th>Status</th>
+                        <th>Created</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for produce in produces %}
+                    <tr>
+                        <td>
+                            {% if produce.image %}
+                            <img src="{{ produce.image.url }}" alt="{{ produce.name }}" 
+                                 style="width: 50px; height: 50px; object-fit: cover; border-radius: 5px;">
+                            {% else %}
+                            <div class="bg-light d-flex align-items-center justify-content-center" 
+                                 style="width: 50px; height: 50px; border-radius: 5px;">
+                                <i class="fas fa-image text-muted"></i>
+                            </div>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <strong>{{ produce.name }}</strong>
+                            {% if produce.description %}
+                            <br><small class="text-muted">{{ produce.description|truncatewords:10 }}</small>
+                            {% endif %}
+                        </td>
+                        <td>{{ produce.farmer.user.username }}</td>
+                        <td>{{ produce.quantity_kg }} kg</td>
+                        <td class="fw-bold text-success">₹{{ produce.price_per_kg }}</td>
+                        <td>
+                            {% if produce.is_approved %}
+                                {% if produce.is_active %}
+                                    <span class="badge bg-success">Active</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">Inactive</span>
+                                {% endif %}
+                            {% else %}
+                                <span class="badge bg-warning">Pending</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ produce.created_at|date:"M d, Y" }}</td>
+                        <td>
+                            <div class="btn-group-vertical btn-group-sm d-md-inline-flex" role="group">
+                                {% if not produce.is_approved %}
+                                <a href="{% url 'admin_approve_produce' produce.id %}" 
+                                   class="btn btn-success btn-sm mb-1 mb-md-0" 
+                                   onclick="return confirm('Approve this produce?')">
+                                    <i class="fas fa-check"></i> Approve
+                                </a>
+                                <a href="{% url 'admin_reject_produce' produce.id %}" 
+                                   class="btn btn-danger btn-sm"
+                                   onclick="return confirm('Reject this produce?')">
+                                    <i class="fas fa-times"></i> Reject
+                                </a>
+                                {% else %}
+                                <a href="{% url 'admin_toggle_produce_active' produce.id %}" 
+                                   class="btn btn-{% if produce.is_active %}warning{% else %}primary{% endif %} btn-sm">
+                                    <i class="fas fa-{% if produce.is_active %}pause{% else %}play{% endif %}"></i>
+                                    {% if produce.is_active %}Deactivate{% else %}Activate{% endif %}
+                                </a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="card border-info">
+    <div class="card-body text-center py-5">
+        <i class="fas fa-box-open fa-4x text-info mb-3"></i>
+        <h4 class="card-title">No produce found</h4>
+        <p class="card-text">No produce items match your search criteria.</p>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+

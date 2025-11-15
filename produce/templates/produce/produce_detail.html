@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12 col-md-8 mb-4 mb-md-0">
+            <div class="card">
+                <div class="card-body">
+                    <h2 class="card-title">{{ produce.name }}</h2>
+                    {% if produce.image %}
+                    <img src="{{ produce.image.url }}" class="img-fluid mb-3" alt="{{ produce.name }}">
+                    {% endif %}
+                    <p class="card-text">{{ produce.description }}</p>
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item"><strong>Farmer:</strong> {{ produce.farmer.user.username }}</li>
+                        <li class="list-group-item"><strong>Location:</strong> {{ produce.farmer.location|default:"Not specified" }}</li>
+                        <li class="list-group-item"><strong>Price:</strong> ₹{{ produce.price_per_kg }}/kg</li>
+                        <li class="list-group-item"><strong>Available Quantity:</strong> {{ produce.quantity_kg }} kg</li>
+                        <li class="list-group-item"><strong>Created At:</strong> {{ produce.created_at|date:"F j, Y" }}</li>
+                    </ul>
+                    <div class="d-grid gap-2 d-md-inline-flex">
+                        <a href="{% url 'place_order' produce.id %}" class="btn btn-primary mt-3">Place Order</a>
+                        <a href="{% url 'buyer_dashboard' %}" class="btn btn-secondary mt-3">Back to Dashboard</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Farmer Information</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Name:</strong> {{ produce.farmer.user.get_full_name|default:produce.farmer.user.username }}</p>
+                    <p><strong>Location:</strong> {{ produce.farmer.location|default:"Not specified" }}</p>
+                    <p><strong>Email:</strong> {{ produce.farmer.user.email }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
